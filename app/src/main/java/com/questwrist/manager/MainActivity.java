@@ -29,10 +29,10 @@ public final class MainActivity extends Activity {
         LinearLayout root=new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL); root.setPadding(dp(24),dp(24),dp(24),dp(24)); scroll.addView(root); setContentView(scroll);
         TextView heading=text("Quest Wrist Manager",28,WHITE); heading.setTypeface(null,Typeface.BOLD); add(root,heading);
         add(root,text("OFFLINE PROJECT  /  v0.1.0",13,ACCENT));
-        LinearLayout game=panel(); add(root,game); add(game,text("Game profile",21,WHITE));
-        add(game,text("Enter the package name of your authorized offline build. The launcher does not modify the game.",14,MUTED));
-        packageField=new EditText(this); packageField.setSingleLine(true); packageField.setText(prefs.getString("package","")); packageField.setTextColor(WHITE); packageField.setHint("Android package name"); add(game,packageField);
-        Button launch=button("Launch Game"); add(game,launch); launch.setOnClickListener(v->launchGame());
+        LinearLayout game=panel(); add(root,game); add(game,text("Gilla",21,WHITE));
+        add(game,text("Launch your installed offline Gilla game. Change the package below only if your copy uses a different ID.",14,MUTED));
+        packageField=new EditText(this); packageField.setSingleLine(true); packageField.setText(prefs.getString("package","com.playgilla.gilla")); packageField.setTextColor(WHITE); packageField.setHint("Android package name"); add(game,packageField);
+        Button launch=button("Launch Gilla"); add(game,launch); launch.setOnClickListener(v->launchGame());
         status=text("No game integration installed. Launching does not load a mod.",14,MUTED); add(game,status);
         LinearLayout mods=panel(); add(root,mods); add(mods,text("Wrist menu",21,WHITE));
         Switch enabled=new Switch(this); enabled.setText("Save menu preference (local only)"); enabled.setTextColor(WHITE); enabled.setChecked(prefs.getBoolean("menu",false)); add(mods,enabled);
@@ -56,7 +56,7 @@ public final class MainActivity extends Activity {
                 try { startActivity(new Intent(Intent.ACTION_MAIN).addCategory(category).setPackage(pkg)); status.setText("Launch requested. No menu was injected."); return; }
                 catch(android.content.ActivityNotFoundException ignored) { }
             }
-            status.setText("No launchable activity found. Check the offline package name and installation.");
+            status.setText("No launchable activity found. Check that Gilla is installed and that the package name matches your offline copy.");
         } catch(SecurityException e) { status.setText("Android denied the launch. No security restrictions were bypassed."); }
           catch(android.content.ActivityNotFoundException e) { status.setText("Game could not be launched on this device."); }
     }
