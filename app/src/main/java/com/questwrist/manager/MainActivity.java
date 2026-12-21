@@ -28,7 +28,7 @@ public final class MainActivity extends Activity {
         ScrollView scroll=new ScrollView(this); scroll.setFillViewport(true); scroll.setBackgroundColor(BG);
         LinearLayout root=new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL); root.setPadding(dp(24),dp(24),dp(24),dp(24)); scroll.addView(root); setContentView(scroll);
         TextView heading=text("Quest Wrist Manager",28,WHITE); heading.setTypeface(null,Typeface.BOLD); add(root,heading);
-        add(root,text("OFFLINE PROJECT  /  v0.1.0",13,ACCENT));
+        add(root,text("OFFLINE PROJECT  /  v0.1.1",13,ACCENT));
         LinearLayout game=panel(); add(root,game); add(game,text("Gilla",21,WHITE));
         add(game,text("Launch your installed offline Gilla game. Change the package below only if your copy uses a different ID.",14,MUTED));
         packageField=new EditText(this); packageField.setSingleLine(true); packageField.setText(prefs.getString("package","com.playgilla.gilla")); packageField.setTextColor(WHITE); packageField.setHint("Android package name"); add(game,packageField);
