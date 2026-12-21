@@ -26,6 +26,19 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Build blank wrist mod against pinned upstream loader
+        run: |
+          curl --fail --location --retry 3 --output /tmp/lemon_data.zip 'https://github.com/LemonLoader/MelonLoader/releases/download/0.6.5.1/melon_data.zip'
+          mkdir -p /tmp/lemon-data
+          unzip -q /tmp/lemon_data.zip -d /tmp/lemon-data
+          loader="$(find /tmp/lemon-data -type f -iname 'MelonLoader.dll' | grep -i '/net8/' | head -n 1)"
+          test -n "$loader"
+          dotnet build lemon-mod/BlankWristMenu.csproj -c Release -p:LoaderAssembly="$loader" -o "$RUNNER_TEMP/wristmod"
+          mkdir -p app/src/main/assets
+          cp "$RUNNER_TEMP/wristmod/BlankWristMenu.dll" app/src/main/assets/
       - run: gradle --no-daemon assembleDebug
       - name: Verify APK signature
         run: '"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk'
@@ -33,7 +46,8 @@ jobs:
         run: |
           mkdir dist
           cp app/build/outputs/apk/debug/app-debug.apk dist/QuestWristManager.apk
-          cd dist && sha256sum QuestWristManager.apk > SHA256SUMS.txt
+          cp app/src/main/assets/BlankWristMenu.dll dist/
+          cd dist && sha256sum QuestWristManager.apk BlankWristMenu.dll > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
           name: QuestWristManager
@@ -52,8 +66,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view v0.1.3 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload v0.1.3 dist/QuestWristManager.apk dist/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
+          if gh release view v0.1.4 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload v0.1.4 dist/QuestWristManager.apk dist/BlankWristMenu.dll dist/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create v0.1.3 dist/QuestWristManager.apk dist/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Quest Wrist Manager v0.1.3" --notes "Debug-signed compatibility build, separate package ID. Identifies user-selected installed game and reads APK entry names locally. No game changes or injection; blank wrist preview only. Untested on Quest hardware."
+            gh release create v0.1.4 dist/QuestWristManager.apk dist/BlankWristMenu.dll dist/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Quest Wrist Manager v0.1.4" --notes "Experimental loader setup: opens upstream LemonLoader and exports a blank menu mod DLL. The APK does not patch games automatically. Back up game data first. In-game compatibility and Quest hardware remain untested."
           fi
