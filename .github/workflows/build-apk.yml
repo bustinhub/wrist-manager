@@ -52,8 +52,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view v0.1.2 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload v0.1.2 dist/QuestWristManager.apk dist/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
+          if gh release view v0.1.3 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload v0.1.3 dist/QuestWristManager.apk dist/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create v0.1.2 dist/QuestWristManager.apk dist/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Quest Wrist Manager v0.1.2" --notes "Debug-signed launcher prototype with separate recovery package ID; installs independently of earlier versions. Local preview only; no in-game injection. Untested on Quest hardware."
+            gh release create v0.1.3 dist/QuestWristManager.apk dist/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Quest Wrist Manager v0.1.3" --notes "Debug-signed compatibility build, separate package ID. Identifies user-selected installed game and reads APK entry names locally. No game changes or injection; blank wrist preview only. Untested on Quest hardware."
           fi
