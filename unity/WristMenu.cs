@@ -9,8 +9,7 @@ public sealed class WristMenu : MonoBehaviour {
     [SerializeField] private Vector3 offset = new Vector3(0f, 0.10f, 0.08f);
     [SerializeField] private Vector3 rotationOffset = new Vector3(0f, 0f, 0f);
     private GameObject menu;
-    private TextMesh toggleLabel;
-    private bool xHeld, aHeld, enabledToggle;
+    private bool xHeld;
     private Material panelMaterial;
 
     private void Start() {
@@ -39,8 +38,7 @@ public sealed class WristMenu : MonoBehaviour {
             panel.GetComponent<Renderer>().sharedMaterial = panelMaterial;
         }
         MakeText("WRIST MENU", 0.041f, 0.027f);
-        toggleLabel = MakeText("Toggle: OFF", -0.002f, 0.023f);
-        MakeText("A: toggle   X: close", -0.045f, 0.012f);
+        MakeText("X: close", -0.045f, 0.012f);
         menu.SetActive(false);
     }
 
@@ -66,20 +64,13 @@ public sealed class WristMenu : MonoBehaviour {
     private void Update() {
         if (menu == null) return;
         bool x = Primary(XRNode.LeftHand);
-        bool a = Primary(XRNode.RightHand);
         if (x && !xHeld) menu.SetActive(!menu.activeSelf);
-        if (menu.activeSelf && a && !aHeld) {
-            enabledToggle = !enabledToggle;
-            toggleLabel.text = enabledToggle ? "Toggle: ON" : "Toggle: OFF";
-            toggleLabel.color = enabledToggle ? new Color(0.45f, 1f, 0.65f) : Color.white;
-        }
         xHeld = x;
-        aHeld = a;
     }
 
     private void OnDisable() {
         if (menu != null) menu.SetActive(false);
-        xHeld = aHeld = false;
+        xHeld = false;
     }
 
     private void OnDestroy() {
