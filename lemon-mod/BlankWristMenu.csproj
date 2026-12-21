@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>BlankWristMenu</AssemblyName>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="MelonLoader"><HintPath>$(LoaderAssembly)</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+  <Target Name="CheckLoader" BeforeTargets="ResolveReferences">
+    <Error Condition="!Exists('$(LoaderAssembly)')" Text="Set LoaderAssembly to the matching LemonLoader net8 MelonLoader.dll." />
+  </Target>
+</Project>
