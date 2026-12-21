@@ -16,6 +16,9 @@ import android.content.pm.PackageManager;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.net.Uri;
+import java.io.InputStream;
+import java.io.OutputStream;
 import android.view.View;
 import android.widget.*;
 
@@ -37,7 +40,7 @@ public final class MainActivity extends Activity {
         ScrollView scroll=new ScrollView(this); scroll.setFillViewport(true); scroll.setBackgroundColor(BG);
         LinearLayout root=new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL); root.setPadding(dp(24),dp(24),dp(24),dp(24)); scroll.addView(root); setContentView(scroll);
         TextView heading=text("Quest Wrist Manager",28,WHITE); heading.setTypeface(null,Typeface.BOLD); add(root,heading);
-        add(root,text("OFFLINE PROJECT  /  v0.1.3",13,ACCENT));
+        add(root,text("OFFLINE PROJECT  /  v0.1.4",13,ACCENT));
         LinearLayout game=panel(); add(root,game); add(game,text("Gilla",21,WHITE));
         add(game,text("Select your own installed Gilla build by its app name, or enter its package ID.",14,MUTED));
         packageField=new EditText(this); packageField.setSingleLine(true); packageField.setText(prefs.getString("package","")); packageField.setTextColor(WHITE); packageField.setHint("Android package name"); add(game,packageField);
@@ -45,12 +48,46 @@ public final class MainActivity extends Activity {
         Button check=button("Check compatibility"); add(game,check); check.setOnClickListener(v->checkGame());
         Button launch=button("Launch Gilla"); add(game,launch); launch.setOnClickListener(v->launchGame());
         status=text("No game integration installed. Launching does not load a mod.",14,MUTED); add(game,status);
+        LinearLayout loader=panel(); add(root,loader); add(loader,text("LemonLoader setup",21,WHITE));
+        add(loader,text("Use only with your own authorized offline build. The official installer can erase saves and game data; back up first. This launcher never patches or uninstalls a game automatically.",14,MUTED));
+        Button lemon=button("Install / open official LemonLoader"); add(loader,lemon); lemon.setOnClickListener(v->openLemon());
+        Button export=button("Export blank wrist mod DLL"); add(loader,export); export.setOnClickListener(v->exportMod());
+        add(loader,text("After a compatible loader is installed and initialized, save the DLL to its Mods folder using the file picker or a file manager. Launch your prepared game and press X. Compatibility is not yet verified.",14,MUTED));
         LinearLayout mods=panel(); add(root,mods); add(mods,text("Wrist menu",21,WHITE));
-        add(mods,text("Preview only. No in-game menu, overlay, injection or controller access is implemented by this APK.",14,MUTED));
+        add(mods,text("Local preview only. The separate mod DLL must be loaded by a compatible game runtime.",14,MUTED));
         Button toggle=button("Open / close preview"); add(mods,toggle);
         preview=panel(); preview.setBackground(bg(BG)); add(mods,preview); add(preview,text("WRIST MENU",22,ACCENT)); add(preview,text(" ",17,WHITE)); preview.setVisibility(View.GONE);
         toggle.setOnClickListener(v->preview.setVisibility(preview.getVisibility()==View.VISIBLE?View.GONE:View.VISIBLE));
         add(root,text("No internet, root, storage, accessibility or overlay permissions requested.",13,MUTED));
+    }
+    private void openLemon() {
+        try {
+            Intent app=getPackageManager().getLaunchIntentForPackage("com.lavagang.melonloader.installer");
+            if(app!=null){startActivity(app);return;}
+            startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://github.com/LemonLoader/MelonLoader/releases/tag/0.6.5.1")));
+        } catch(android.content.ActivityNotFoundException | SecurityException e) {
+            status.setText("Open the official LemonLoader GitHub release in your browser.");
+        }
+    }
+    private void exportMod() {
+        try(InputStream ignored=getAssets().open("BlankWristMenu.dll")) {
+            Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("application/octet-stream").putExtra(Intent.EXTRA_TITLE,"BlankWristMenu.dll");
+            startActivityForResult(i,114);
+        } catch(java.io.IOException | android.content.ActivityNotFoundException e) {
+            status.setText("Mod asset or file picker unavailable. Use the GitHub release assets instead.");
+        }
+    }
+    @Override protected void onActivityResult(int requestCode,int resultCode,Intent data) {
+        super.onActivityResult(requestCode,resultCode,data);
+        if(requestCode!=114||resultCode!=RESULT_OK||data==null||data.getData()==null)return;
+        try(InputStream in=getAssets().open("BlankWristMenu.dll");
+            OutputStream out=getContentResolver().openOutputStream(data.getData(),"w")) {
+            if(out==null)throw new java.io.IOException("No output stream");
+            byte[] buffer=new byte[8192];int n;
+            while((n=in.read(buffer))!=-1)out.write(buffer,0,n);
+            status.setText("BlankWristMenu.dll exported. Your selected loader must load it; no game was modified.");
+        } catch(java.io.IOException|SecurityException e) {status.setText("Export failed: "+e.getMessage());}
     }
     private void findGilla() {
         PackageManager pm=getPackageManager();
